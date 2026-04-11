@@ -1,0 +1,20 @@
+[package]
+name = "saki-pdf2md"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# OCR 引擎：PaddleOCR + MNN 推理
+ocr-rs = "2"
+
+# PDF 渲染
+pdfium-render = "0.8"
+
+# 影像處理
+image = "0.25"
+
+# CLI
+clap = { version = "4", features = ["derive"] }
+
+# 錯誤處理
+anyhow = "1"
