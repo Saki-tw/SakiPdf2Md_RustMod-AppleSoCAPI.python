@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-fmt:
+    name: rust-fmt
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: saki-pdf2md
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal --component rustfmt
+      - run: cargo fmt --check
+
+  # 本專案連結 macOS arm64 的 libpdfium.dylib，編譯需在 macOS 上進行
+  rust-clippy:
+    name: rust-clippy
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: saki-pdf2md
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal --component clippy
+      - run: cargo clippy --all-targets --locked -- -D warnings
+
+  rust-test:
+    name: rust-test
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: saki-pdf2md
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo test --locked
+
+  python:
+    name: python
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install ruff
+      - run: ruff check .
+      - run: ruff format --check .
+
+  shell:
+    name: shell
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: shellcheck saki-pdf2md/setup.sh
